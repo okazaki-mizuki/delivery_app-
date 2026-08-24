@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>日報登録 | 配送・運行管理システム</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 16px 24px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .container {
+            padding: 24px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            padding: 24px;
+            max-width: 400px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+        input[type="text"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button, a.button {
+            display: inline-block;
+            margin-top: 20px;
+            background-color: #555;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover, a.button:hover {
+            background-color: #333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>配送・運行管理システム</h1>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>日報登録(出発)</h2>
+
+            <form th:action="@{/driver/reports}" th:object="${report}" method="post">
+
+                <label for="destination">配送先</label>
+                <select id="destination" th:field="*{destination}">
+                    <option th:each="d : ${destinations}"
+                            th:value="${d.id}"
+                            th:text="${d.name}">配送先名</option>
+                </select>
+
+                <label for="workDate">作業日</label>
+                <input type="date" id="workDate" th:field="*{workDate}">
+
+                <label for="remarks">備考</label>
+                <textarea id="remarks" th:field="*{remarks}" rows="3"></textarea>
+
+                <button type="submit">出発登録</button>
+                <a class="button" th:href="@{/driver/reports}">キャンセル</a>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

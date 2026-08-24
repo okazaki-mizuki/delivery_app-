@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>配送先管理 | 配送・運行管理システム</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 16px 24px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .container {
+            padding: 24px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            padding: 24px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #eee;
+        }
+        a.button, button {
+            display: inline-block;
+            background-color: #555;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 14px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        a.button:hover, button:hover {
+            background-color: #333;
+        }
+        .new-button {
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>配送・運行管理システム 【管理者】</h1>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>配送先一覧</h2>
+
+            <a class="button new-button" th:href="@{/admin/destinations/new}">+ 新規登録</a>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>配送先名</th>
+                        <th>住所</th>
+                        <th>連絡先</th>
+                        <th>受付時間</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="destination : ${destinations}">
+                        <td th:text="${destination.id}">1</td>
+                        <td th:text="${destination.name}">株式会社サンプル</td>
+                        <td th:text="${destination.address}">東京都千代田区1-1-1</td>
+                        <td th:text="${destination.contact}">03-1234-5678</td>
+                        <td th:text="${destination.timeWindow}">9:00-18:00</td>
+                        <td>
+                            <a class="button" th:href="@{/admin/destinations/{id}/edit(id=${destination.id})}">編集</a>
+                            <form th:action="@{/admin/destinations/{id}/delete(id=${destination.id})}" method="post" style="display:inline;">
+                                <button type="submit" onclick="return confirm('削除してよろしいですか？')">削除</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

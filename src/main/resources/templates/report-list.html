@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>配送日報 | 配送・運行管理システム</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 16px 24px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .container {
+            padding: 24px;
+        }
+        .card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            padding: 24px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #eee;
+        }
+        a.button {
+            display: inline-block;
+            background-color: #555;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 14px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        a.button:hover {
+            background-color: #333;
+        }
+        .new-button {
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+        .status-出発 {
+            color: #d9822b;
+            font-weight: bold;
+        }
+        .status-到着 {
+            color: #2b9e4f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 th:text="${loginUser.role.name() == 'ADMIN'} ? '配送・運行管理システム 【管理者】' : '配送・運行管理システム 【ドライバー】'">配送・運行管理システム</h1>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>配送日報一覧</h2>
+
+            <a class="button new-button" th:href="@{/driver/reports/new}">+ 新規日報登録</a>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ドライバー</th>
+                        <th>配送先</th>
+                        <th>作業日</th>
+                        <th>ステータス</th>
+                        <th>出発時刻</th>
+                        <th>到着時刻</th>
+                        <th>所要時間(分)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="report : ${reports}">
+                        <td th:text="${report.id}">1</td>
+                        <td th:text="${report.driver.name}">山田太郎</td>
+                        <td th:text="${report.destination.name}">株式会社サンプル</td>
+                        <td th:text="${report.workDate}">2026-08-20</td>
+                        <td>
+                            <span th:text="${report.status}" th:class="'status-' + ${report.status}">出発</span>
+                        </td>
+                        <td th:text="${report.departedAt}">-</td>
+                        <td th:text="${report.arrivedAt}">-</td>
+                        <td th:text="${report.durationMin}">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

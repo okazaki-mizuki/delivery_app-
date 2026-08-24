@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ホーム | 配送・運行管理システム</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+        header form button {
+            background-color: #555;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 14px;
+            cursor: pointer;
+        }
+        header form button:hover {
+            background-color: #777;
+        }
+        .container {
+            padding: 24px;
+        }
+        .welcome {
+            margin-bottom: 24px;
+        }
+        .menu-grid {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .menu-card {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            padding: 24px;
+            width: 220px;
+            text-decoration: none;
+            color: #333;
+            display: block;
+        }
+        .menu-card:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+        .menu-card h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+        .menu-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 th:text="${loginUser.role.name() == 'ADMIN'} ? '配送・運行管理システム 【管理者】' : '配送・運行管理システム 【ドライバー】'">配送・運行管理システム</h1>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">ログアウト</button>
+        </form>
+    </header>
+
+    <div class="container">
+        <p class="welcome">
+            ようこそ、<strong th:text="${loginUser.username}">username</strong> さん
+        </p>
+
+        <div class="menu-grid">
+
+            <a class="menu-card" th:href="@{/driver/reports}">
+                <h3>配送日報</h3>
+                <p th:if="${loginUser.role.name() == 'ADMIN'}">全ドライバーの日報を確認</p>
+                <p th:if="${loginUser.role.name() != 'ADMIN'}">自分の日報を登録・確認</p>
+            </a>
+
+            <a class="menu-card" th:if="${loginUser.role.name() == 'ADMIN'}" th:href="@{/admin/drivers}">
+                <h3>ドライバー管理</h3>
+                <p>ドライバーの登録・編集</p>
+            </a>
+
+            <a class="menu-card" th:if="${loginUser.role.name() == 'ADMIN'}" th:href="@{/admin/destinations}">
+                <h3>配送先管理</h3>
+                <p>配送先の登録・編集</p>
+            </a>
+
+        </div>
+    </div>
+</body>
+</html>
