@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
@@ -76,6 +77,27 @@ public class DeliveryReportController {
         report.setCreatedAt(LocalDateTime.now());
 
         deliveryReportService.save(report);
+        return "redirect:/driver/reports";
+    }
+    
+    // 到着登録の処理(一覧画面のボタンから)
+    @PostMapping("/{id}/arrive")
+    public String arrive(@PathVariable Long id, Authentication authentication) {
+
+        User loginUser = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new IllegalStateException("ログインユーザーが見つかりません"));
+
+        deliveryReportService.updateStatusToArrived(
+                id,
+                loginUser,
+                loginUser.getId(),
+                LocalDateTime.now(),
+                null,
+                null,
+                null,
+                null
+        );
+
         return "redirect:/driver/reports";
     }
 }

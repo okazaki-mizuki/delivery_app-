@@ -89,9 +89,10 @@
                         <th>出発時刻</th>
                         <th>到着時刻</th>
                         <th>所要時間(分)</th>
+                        <th>操作</th>
                     </tr>
                 </thead>
-                <tbody>
+                                <tbody>
                     <tr th:each="report : ${reports}">
                         <td th:text="${report.id}">1</td>
                         <td th:text="${report.driver.name}">山田太郎</td>
@@ -103,6 +104,13 @@
                         <td th:text="${report.departedAt}">-</td>
                         <td th:text="${report.arrivedAt}">-</td>
                         <td th:text="${report.durationMin}">-</td>
+                        <td>
+                            <form th:if="${report.status.name() == '出発'}"
+                                  th:action="@{/driver/reports/{id}/arrive(id=${report.id})}"
+                                  method="post" style="display:inline;">
+                                <button type="submit" onclick="return confirm('到着登録しますか？')">到着登録</button>
+                            </form>
+                        </td>
                     </tr>
                 </tbody>
             </table>
