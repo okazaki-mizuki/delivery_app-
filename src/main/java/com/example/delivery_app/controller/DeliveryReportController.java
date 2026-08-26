@@ -1,5 +1,6 @@
 package com.example.delivery_app.controller;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.delivery_app.entity.DeliveryReport;
 import com.example.delivery_app.entity.ReportStatus;
@@ -66,7 +68,11 @@ public class DeliveryReportController {
 
     // 新規登録の処理(出発登録)
     @PostMapping
-    public String create(@ModelAttribute DeliveryReport report, Authentication authentication) {
+    public String create(@ModelAttribute DeliveryReport report,
+                          @RequestParam(required = false) BigDecimal departLat,
+                          @RequestParam(required = false) BigDecimal departLng,
+                          @RequestParam(required = false) Integer departAccuracyM,
+                          Authentication authentication) {
 
         User loginUser = userRepository.findByUsername(authentication.getName())
                 .orElseThrow(() -> new IllegalStateException("ログインユーザーが見つかりません"));
@@ -75,6 +81,9 @@ public class DeliveryReportController {
         report.setStatus(ReportStatus.出発);
         report.setDepartedAt(LocalDateTime.now());
         report.setCreatedAt(LocalDateTime.now());
+        report.setDepartLat(departLat);
+        report.setDepartLng(departLng);
+        report.setDepartAccuracyM(departAccuracyM);
 
         deliveryReportService.save(report);
         return "redirect:/driver/reports";
@@ -98,6 +107,36 @@ public class DeliveryReportController {
                 null
         );
 
+        return "redirect:/driver/reports";
+    }
+    
+    // 編集画面の表示
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        model.addAttribute("report", deliveryReportService.findById(id));
+        model.addAttribute("destinations", destinationService.findAll());
+        return "report-edit-form";
+    }
+
+    // 編集の処理
+    @PostMapping("/{id}/edit")
+    public String update(@PathVariable Long id, @ModelAttribute DeliveryReport form, Authentication authentication) {
+
+        User loginUser = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new IllegalStateException("ログインユーザーが見つかりません"));
+
+        deliveryReportService.update(id, loginUser, form);
+        return "redirect:/driver/reports";
+    }
+
+    // 削除の処理
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, Authentication authentication) {
+
+        User loginUser = userRepository.findByUsername(authentication.getName())
+                .orElseThrow(() -> new IllegalStateException("ログインユーザーが見つかりません"));
+
+        deliveryReportService.delete(id, loginUser);
         return "redirect:/driver/reports";
     }
 }

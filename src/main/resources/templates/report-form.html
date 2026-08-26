@@ -56,10 +56,22 @@
         button:hover, a.button:hover {
             background-color: #333;
         }
+        .location-status {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+        }
+        .location-status.ok {
+            color: #2b9e4f;
+        }
+        .location-status.error {
+            color: #c0392b;
+        }
     </style>
 </head>
 <body>
     <header>
+		<a href="/" style="color: white; text-decoration: none; font-size: 13px;">← ホームに戻る</a>
         <h1>配送・運行管理システム</h1>
     </header>
 
@@ -67,7 +79,7 @@
         <div class="card">
             <h2>日報登録(出発)</h2>
 
-            <form th:action="@{/driver/reports}" th:object="${report}" method="post">
+            <form id="reportForm" th:action="@{/driver/reports}" th:object="${report}" method="post">
 
                 <label for="destination">配送先</label>
                 <select id="destination" th:field="*{destination}">
@@ -82,10 +94,45 @@
                 <label for="remarks">備考</label>
                 <textarea id="remarks" th:field="*{remarks}" rows="3"></textarea>
 
-                <button type="submit">出発登録</button>
+                <!-- 位置情報を送るための隠しフィールド -->
+                <input type="hidden" id="departLat" name="departLat">
+                <input type="hidden" id="departLng" name="departLng">
+                <input type="hidden" id="departAccuracyM" name="departAccuracyM">
+
+                <p id="locationStatus" class="location-status">位置情報を取得しています...</p>
+
+                <button type="submit" id="submitButton" disabled>出発登録</button>
                 <a class="button" th:href="@{/driver/reports}">キャンセル</a>
             </form>
         </div>
     </div>
+
+    <script>
+        const statusEl = document.getElementById('locationStatus');
+        const submitButton = document.getElementById('submitButton');
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    document.getElementById('departLat').value = position.coords.latitude;
+                    document.getElementById('departLng').value = position.coords.longitude;
+                    document.getElementById('departAccuracyM').value = Math.round(position.coords.accuracy);
+
+                    statusEl.textContent = '位置情報を取得しました(精度: ' + Math.round(position.coords.accuracy) + 'm)';
+                    statusEl.classList.add('ok');
+                    submitButton.disabled = false;
+                },
+                function (error) {
+                    statusEl.textContent = '位置情報を取得できませんでした。位置情報なしで登録します。';
+                    statusEl.classList.add('error');
+                    submitButton.disabled = false;
+                }
+            );
+        } else {
+            statusEl.textContent = 'このブラウザは位置情報に対応していません。';
+            statusEl.classList.add('error');
+            submitButton.disabled = false;
+        }
+    </script>
 </body>
 </html>

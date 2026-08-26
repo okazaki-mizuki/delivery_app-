@@ -69,6 +69,7 @@
 </head>
 <body>
     <header>
+		<a href="/" style="color: white; text-decoration: none; font-size: 13px;">← ホームに戻る</a>
         <h1 th:text="${loginUser.role.name() == 'ADMIN'} ? '配送・運行管理システム 【管理者】' : '配送・運行管理システム 【ドライバー】'">配送・運行管理システム</h1>
     </header>
 
@@ -105,11 +106,17 @@
                         <td th:text="${report.arrivedAt}">-</td>
                         <td th:text="${report.durationMin}">-</td>
                         <td>
-                            <form th:if="${report.status.name() == '出発'}"
-                                  th:action="@{/driver/reports/{id}/arrive(id=${report.id})}"
-                                  method="post" style="display:inline;">
-                                <button type="submit" onclick="return confirm('到着登録しますか？')">到着登録</button>
-                            </form>
+						    <form th:if="${report.status.name() == '出発'}"
+						          th:action="@{/driver/reports/{id}/arrive(id=${report.id})}"
+						          method="post" style="display:inline;">
+						        <button type="submit" onclick="return confirm('到着登録しますか？')">到着登録</button>
+						    </form>
+						    <th:block th:if="${loginUser.role.name() != 'ADMIN'}">
+							    <a class="button" th:href="@{/driver/reports/{id}/edit(id=${report.id})}">編集</a>
+							    <form th:action="@{/driver/reports/{id}/delete(id=${report.id})}" method="post" style="display:inline;">
+							        <button type="submit" onclick="return confirm('削除してよろしいですか？')">削除</button>
+						    	</form>
+						    </th:block>
                         </td>
                     </tr>
                 </tbody>
